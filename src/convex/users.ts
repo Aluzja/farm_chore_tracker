@@ -1,6 +1,18 @@
 import { v } from "convex/values";
-import { query, mutation } from "./_generated/server";
-import { getAuthUserId } from "@convex-dev/auth/server";
+import { query, mutation, internalAction } from "./_generated/server";
+import { getAuthUserId, modifyAccountCredentials } from "@convex-dev/auth/server";
+
+// Set a new password from the CLI (re-hashes with PBKDF2):
+// npx convex run --prod users:resetPassword '{"email":"...","password":"..."}'
+export const resetPassword = internalAction({
+  args: { email: v.string(), password: v.string() },
+  handler: async (ctx, { email, password }) => {
+    await modifyAccountCredentials(ctx, {
+      provider: "password",
+      account: { id: email, secret: password },
+    });
+  },
+});
 
 // Get the currently authenticated user
 export const currentUser = query({
